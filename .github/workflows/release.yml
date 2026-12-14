@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  test-build-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test
+        run: dotnet test tests/SafeRamGuard.Tests/SafeRamGuard.Tests.csproj --configuration Release
+
+      - name: Publish Windows x64
+        run: dotnet publish src/SafeRamGuard.App/SafeRamGuard.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=None --output artifacts/win-x64
+
+      - name: Generate SHA-256
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem artifacts/win-x64 -Filter SafeRamGuard.exe | Select-Object -First 1
+          if (-not $exe) { throw 'SafeRamGuard.exe was not produced.' }
+          $hash = Get-FileHash $exe.FullName -Algorithm SHA256
+          "$($hash.Hash)  $($exe.Name)" | Set-Content artifacts/win-x64/SHA256SUMS.txt
+          Get-Content artifacts/win-x64/SHA256SUMS.txt
+
+      - name: Package ZIP
+        shell: pwsh
+        run: |
+          $zip = "SafeRamGuard-$env:GITHUB_REF_NAME-win-x64.zip"
+          Compress-Archive -Path artifacts/win-x64/* -DestinationPath $zip -Force
+          "RELEASE_ZIP=$zip" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$env:GITHUB_REF_NAME" "$env:RELEASE_ZIP" "artifacts/win-x64/SHA256SUMS.txt" --title "SafeRamGuard $env:GITHUB_REF_NAME" --generate-notes

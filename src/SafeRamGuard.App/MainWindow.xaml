@@ -1,0 +1,171 @@
+<Window x:Class="SafeRamGuard.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SafeRamGuard" Width="900" Height="720" MinWidth="760" MinHeight="620"
+        WindowStartupLocation="CenterScreen" Background="#101216" Foreground="#F5F7FA">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="14,9"/><Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="MinHeight" Value="38"/>
+        </Style>
+        <Style TargetType="TextBox"><Setter Property="Padding" Value="8"/><Setter Property="MinHeight" Value="34"/></Style>
+        <Style TargetType="CheckBox"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,5"/></Style>
+        <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="#191D24"/><Setter Property="CornerRadius" Value="12"/><Setter Property="Padding" Value="18"/></Style>
+        <Style TargetType="TabItem"><Setter Property="Padding" Value="18,10"/></Style>
+    </Window.Resources>
+
+    <Grid Margin="22">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <DockPanel Margin="4,0,4,14">
+            <StackPanel>
+                <TextBlock Text="SafeRamGuard" FontSize="28" FontWeight="SemiBold"/>
+                <TextBlock Text="Memory protection that explains before it acts" Foreground="#94A0B2"/>
+            </StackPanel>
+            <Border DockPanel.Dock="Right" Background="#191D24" CornerRadius="20" Padding="12,7" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <TextBlock x:Name="HeaderStatusText" Text="Starting…" FontWeight="SemiBold"/>
+            </Border>
+        </DockPanel>
+
+        <TabControl Grid.Row="1" Background="#101216" BorderThickness="0">
+            <TabItem Header="Home">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8,16,8,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="1.4*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="Memory health" Foreground="#94A0B2"/>
+                                    <TextBlock x:Name="HealthText" Text="Checking…" FontSize="32" FontWeight="Bold" Margin="0,5,0,2"/>
+                                    <TextBlock x:Name="HealthExplanationText" Text="Reading Windows memory state." Foreground="#C8CFD9" TextWrapping="Wrap"/>
+                                    <ProgressBar x:Name="PhysicalProgress" Minimum="0" Maximum="100" Height="10" Margin="0,18,0,8"/>
+                                    <TextBlock x:Name="PhysicalDetailsText" Foreground="#94A0B2"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="Protection" Foreground="#94A0B2"/>
+                                    <CheckBox x:Name="AutoRemediationCheckBox" Content="Automatic protection" FontSize="16" FontWeight="SemiBold" Click="SettingsChanged_Click"/>
+                                    <TextBlock x:Name="PolicySummaryText" Foreground="#C8CFD9" Margin="0,6,0,14" TextWrapping="Wrap"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Safe Clean Now" Click="CleanNow_Click"/>
+                                        <Button Content="Analyze My PC" Click="GoToAnalyze_Click"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="RemediationStatusText" Foreground="#94A0B2" Margin="0,12,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Grid Margin="0,16,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="RAM" Foreground="#94A0B2"/><TextBlock x:Name="PhysicalPercentText" FontSize="24" FontWeight="SemiBold"/><TextBlock x:Name="RamSecondaryText" Foreground="#94A0B2"/></StackPanel></Border>
+                            <Border Grid.Column="2" Style="{StaticResource Card}"><StackPanel><TextBlock Text="Commit" Foreground="#94A0B2"/><TextBlock x:Name="CommitPercentText" FontSize="24" FontWeight="SemiBold"/><TextBlock x:Name="CommitText" Foreground="#94A0B2"/></StackPanel></Border>
+                            <Border Grid.Column="4" Style="{StaticResource Card}"><StackPanel><TextBlock Text="Forecast" Foreground="#94A0B2"/><TextBlock x:Name="ForecastTitleText" FontSize="18" FontWeight="SemiBold" Text="Collecting…"/><TextBlock x:Name="ForecastText" Foreground="#94A0B2" TextWrapping="Wrap"/></StackPanel></Border>
+                        </Grid>
+
+                        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Text="What is using memory?" FontSize="17" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TopProcessesText" Margin="0,10,0,0" FontFamily="Consolas" Foreground="#C8CFD9" TextWrapping="Wrap"/>
+                                <Expander Header="Advanced details" Margin="0,12,0,0">
+                                    <StackPanel Margin="0,10,0,0">
+                                        <TextBlock x:Name="FindingsText" Foreground="#C8CFD9" TextWrapping="Wrap"/>
+                                        <TextBlock x:Name="AdvancedMemoryText" Foreground="#94A0B2" Margin="0,10,0,0"/>
+                                    </StackPanel>
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem x:Name="AnalyzeTab" Header="Analyze My PC">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14,18">
+                        <TextBlock Text="Find the best settings for this PC" FontSize="24" FontWeight="SemiBold"/>
+                        <TextBlock Margin="0,8,0,18" Foreground="#A9B2C0" TextWrapping="Wrap" Text="1. Start analysis.  2. Use your PC normally: browser, games, Discord, emulator, work apps.  3. Stop when you have captured a representative session. SafeRamGuard uses percentiles, commit pressure and workload volatility — not a guessed rule."/>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="StartCalibrationButton" Content="Start analysis" Click="StartCalibration_Click"/>
+                                    <Button x:Name="StopCalibrationButton" Content="Stop &amp; calculate" Click="StopCalibration_Click" IsEnabled="False"/>
+                                    <Button x:Name="ApplyRecommendationButton" Content="Use recommendation" Click="ApplyRecommendation_Click" IsEnabled="False"/>
+                                </StackPanel>
+                                <TextBlock x:Name="CalibrationStatusText" Margin="0,16,0,0" FontSize="16" Text="Ready."/>
+                                <TextBlock x:Name="CalibrationRecommendationText" Margin="0,12,0,0" Foreground="#C8CFD9" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="History">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14,18">
+                        <TextBlock Text="Last 72 hours" FontSize="24" FontWeight="SemiBold"/>
+                        <TextBlock Text="SafeRamGuard keeps this history locally so you can see what happened while the PC was unattended." Foreground="#A9B2C0" Margin="0,6,0,16"/>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="System trend" FontSize="17" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="HistoryTrendText" Margin="0,10,0,0" Foreground="#C8CFD9" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Programs growing over time" FontSize="17" FontWeight="SemiBold"/>
+                                <TextBlock Text="Persistent across SafeRamGuard restarts. A suspicion score is evidence of abnormal growth, not proof of a leak." Foreground="#94A0B2" Margin="0,5,0,8" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="PersistentProcessHistoryText" Foreground="#C8CFD9" TextWrapping="Wrap" Text="Collecting process history…"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Recent incidents" FontSize="17" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="RecentIncidentsText" Margin="0,10,0,0" FontFamily="Consolas" Foreground="#C8CFD9" TextWrapping="Wrap" Text="No incidents recorded yet."/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Settings">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14,18">
+                        <TextBlock Text="Settings" FontSize="24" FontWeight="SemiBold"/>
+                        <TextBlock Text="Recommended values are applied by Analyze My PC. You can still override them." Foreground="#A9B2C0" Margin="0,6,0,16"/>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <CheckBox x:Name="StartWithWindowsCheckBox" Content="Start SafeRamGuard with Windows" Click="SettingsChanged_Click"/>
+                                <CheckBox x:Name="CloseToTrayCheckBox" Content="Keep running in the tray when I close the window" Click="SettingsChanged_Click"/>
+                                <CheckBox x:Name="SettingsAutoRemediationCheckBox" Content="Automatic protection" Click="SettingsChanged_Click"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Memory policy" FontSize="17" FontWeight="SemiBold"/>
+                                <UniformGrid Columns="5" Margin="0,12,0,0">
+                                    <StackPanel Margin="0,0,8,0"><TextBlock Text="RAM trigger %" Foreground="#94A0B2"/><TextBox x:Name="PhysicalTriggerTextBox" LostFocus="SettingsChanged_Click"/></StackPanel>
+                                    <StackPanel Margin="4,0"><TextBlock Text="Critical RAM %" Foreground="#94A0B2"/><TextBox x:Name="CriticalPhysicalTextBox" LostFocus="SettingsChanged_Click"/></StackPanel>
+                                    <StackPanel Margin="4,0"><TextBlock Text="Commit warn %" Foreground="#94A0B2"/><TextBox x:Name="CommitTriggerTextBox" LostFocus="SettingsChanged_Click"/></StackPanel>
+                                    <StackPanel Margin="4,0"><TextBlock Text="Critical commit %" Foreground="#94A0B2"/><TextBox x:Name="CriticalCommitTextBox" LostFocus="SettingsChanged_Click"/></StackPanel>
+                                    <StackPanel Margin="8,0,0,0"><TextBlock Text="Cooldown sec" Foreground="#94A0B2"/><TextBox x:Name="CooldownTextBox" LostFocus="SettingsChanged_Click"/></StackPanel>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Protected apps" FontSize="17" FontWeight="SemiBold"/>
+                                <TextBlock Text="The active app and all processes with the same process name are automatically protected. Add extra names separated by commas (example: RobloxPlayerBeta, blender)." Foreground="#94A0B2" Margin="0,5,0,8" TextWrapping="Wrap"/>
+                                <TextBox x:Name="ProtectedAppsTextBox" LostFocus="SettingsChanged_Click"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Build integrity" FontSize="17" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="IntegrityText" Margin="0,8,0,0" Foreground="#C8CFD9" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
